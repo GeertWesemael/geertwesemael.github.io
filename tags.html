@@ -1,0 +1,91 @@
+---
+layout: default
+title: "Topic Tags & Categories"
+permalink: /tags/
+---
+
+<div class="page-container">
+  <header class="page-header">
+    <h1 class="page-title">Explore by Tag</h1>
+    <p class="page-subtitle">Select a topic below to view related integration articles.</p>
+  </header>
+
+  <!-- Tag Cloud (Dynamically renders ONLY tags currently present in published posts) -->
+  <section class="tags-cloud-section">
+    <div class="tags-cloud-header">
+      <div class="tags-cloud-title">Available Topics</div>
+      <button id="clear-tag-filter-btn" class="clear-filter-btn" style="display: none;">Clear Filter ×</button>
+    </div>
+    <div class="tags-cloud-pills">
+      {% for tag in site.tags %}
+        <a href="#{{ tag[0] | slugify }}" class="tag-cloud-item" data-tag="{{ tag[0] | slugify }}">
+          <span>#{{ tag[0] }}</span>
+          <span class="tag-count-badge">{{ tag[1].size }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Empty state prompt shown when no tag is selected -->
+  <div id="tags-empty-prompt" class="tags-empty-prompt">
+    <div class="prompt-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+      </svg>
+    </div>
+    <p class="prompt-text">Select any tag above to view matching articles.</p>
+  </div>
+
+  <!-- Grouped Articles by Tag (Hidden by default, shown when specific tag is active) -->
+  <div class="tags-articles-container" id="tags-articles-container">
+    {% for tag in site.tags %}
+      <section class="tag-section-group" id="{{ tag[0] | slugify }}" style="display: none;">
+        <h2 class="tag-section-heading">
+          <span style="color: var(--accent-cyan);">#</span>{{ tag[0] }}
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">({{ tag[1].size }} {% if tag[1].size == 1 %}article{% else %}articles{% endif %})</span>
+        </h2>
+
+        <div class="articles-grid">
+          {% for post in tag[1] %}
+            <a href="{{ post.url | relative_url }}" class="article-card">
+              <div class="card-meta-top">
+                <div class="card-categories">
+                  {% for cat in post.categories %}
+                    <span class="category-badge">{{ cat }}</span>
+                  {% endfor %}
+                </div>
+                <div class="card-time">
+                  <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %d, %Y" }}</time>
+                  <span>•</span>
+                  <span>
+                    {% assign words = post.content | number_of_words %}
+                    {% if words < 360 %}
+                      1 min read
+                    {% else %}
+                      {{ words | divided_by: 180 }} min read
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <h3 class="card-title">{{ post.title }}</h3>
+
+              {% if post.summary %}
+                <p class="card-summary">{{ post.summary }}</p>
+              {% else %}
+                <p class="card-summary">{{ post.excerpt | strip_html | truncatewords: 30 }}</p>
+              {% endif %}
+
+              <div class="card-tags">
+                {% for t in post.tags %}
+                  <span class="tag-pill">#{{ t }}</span>
+                {% endfor %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }} - {{ site.tagline }}{% endif %}</title>
+  <meta name="description" content="{% if page.summary %}{{ page.summary }}{% elsif page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
+  <meta name="author" content="{{ site.author.name }}">
+
+  <!-- Open Graph / Social Media Meta -->
+  <meta property="og:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
+  <meta property="og:description" content="{% if page.summary %}{{ page.summary }}{% else %}{{ site.description }}{% endif %}">
+  <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet (with cache-buster) -->
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+
+  <!-- Feed -->
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
+
+  {% include analytics.html %}
+</head>
+<body class="site-body">
+  {% include header.html %}
+
+  <main class="site-main" id="main-content">
+    {{ content }}
+  </main>
+
+  {% include footer.html %}
+
+  <!-- Core Scripts -->
+  <script src="{{ '/assets/js/clipboard.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script src="{{ '/assets/js/tag-filter.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+
+  <!-- Mermaid.js Diagram Renderer -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    
+    document.addEventListener('DOMContentLoaded', async () => {
+      const mermaidCodeBlocks = document.querySelectorAll('pre code.language-mermaid, .language-mermaid pre code, pre.language-mermaid');
+      if (mermaidCodeBlocks.length === 0) return;
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'dark',
+        themeVariables: {
+          darkMode: true,
+          background: '#161b22',
+          primaryColor: '#161b22',
+          primaryTextColor: '#f0f6fc',
+          primaryBorderColor: '#0f62fe',
+          lineColor: '#58a6ff',
+          secondaryColor: '#1f242c',
+          tertiaryColor: '#0e1117',
+          fontFamily: "'JetBrains Mono', 'Inter', monospace",
+          fontSize: '14px'
+        }
+      });
+
+      for (const block of mermaidCodeBlocks) {
+        const code = block.textContent.trim();
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mermaid-diagram-wrapper';
+        const container = document.createElement('pre');
+        container.className = 'mermaid';
+        container.textContent = code;
+        wrapper.appendChild(container);
+
+        const target = block.closest('.highlighter-rouge') || block.closest('pre');
+        if (target && target.parentNode) {
+          target.parentNode.replaceChild(wrapper, target);
+        }
+      }
+
+      await mermaid.run();
+    });
+  </script>
+</body>
+</html>

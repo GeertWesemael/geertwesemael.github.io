@@ -1,0 +1,29 @@
+<header class="site-header">
+  <div class="header-container">
+    <a class="site-brand" href="{{ '/' | relative_url }}">
+      {% if site.author.avatar and site.author.avatar != "" %}
+        <img src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" class="brand-logo-img">
+      {% else %}
+        <div class="brand-logo-badge">GW</div>
+      {% endif %}
+      <div class="brand-text">
+        <span class="brand-name">{{ site.title }}</span>
+        <span class="brand-tagline">{{ site.tagline }}</span>
+      </div>
+    </a>
+
+    <nav class="site-nav" id="site-nav">
+      {% for item in site.nav %}
+        <a class="nav-link {% if page.url == item.url %}active{% endif %}" href="{{ item.url | relative_url }}">
+          {{ item.title }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
